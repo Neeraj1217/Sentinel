@@ -16,3 +16,5 @@ the Kaggle join page looked stale until the data page refreshed, the data was ve
 
 Unknown resolved (probably): Smart App Control is On (Windows 11 Home), which blocks unsigned or unknown-reputation binaries per file.
 Consequence: any new package with compiled files could be blocked on first import. Test imports right after every new install, and if one fails, try another version or build before assuming your code is wrong.
+
+**Staging area.** `git add` puts the current version of a file into the staging area, which holds what will go into the next commit. `git commit` then saves exactly that as a snapshot in local history. `git push` is a separate step that uploads commits to GitHub. The two-step add/commit lets me choose which changes belong together in a commit, instead of committing everything at once.
