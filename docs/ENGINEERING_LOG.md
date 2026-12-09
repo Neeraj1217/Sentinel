@@ -11,3 +11,5 @@
 - Unknown: which policy is responsible (Smart App Control status not yet checked)
 
 **Other lessons.** First pip failure was a network timeout, not Python 3.14.
+
+the Kaggle join page looked stale until the data page refreshed, the data was verified by byte counts matching Kaggle's sizes, and your 2-3 observations about the data.
