@@ -18,3 +18,29 @@ Unknown resolved (probably): Smart App Control is On (Windows 11 Home), which bl
 Consequence: any new package with compiled files could be blocked on first import. Test imports right after every new install, and if one fails, try another version or build before assuming your code is wrong.
 
 **Staging area.** `git add` puts the current version of a file into the staging area, which holds what will go into the next commit. `git commit` then saves exactly that as a snapshot in local history. `git push` is a separate step that uploads commits to GitHub. The two-step add/commit lets me choose which changes belong together in a commit, instead of committing everything at once.
+
+
+
+
+Dec 9: setup
+
+Python 3.14.5, a venv in C:\dev\SENTINEL, and VS Code with the Python extension
+Windows Application Control (Smart App Control is On) blocked pip.exe and the pandas 3.1.2 binary. The workarounds were python -m pip and pinning pandas<3 (2.3.3)
+Git setup, five commits, pushed to GitHub, and an empty remote repo so histories don't clash
+IEEE-CIS downloaded and checked by byte counts. data/ is ignored, which git check-ignore proved
+Staging area: add stages, commit saves locally, push uploads
+
+
+
+
+
+Dec 10: CLI, Git, rebuild
+
+wc -l gave 590,541 lines (590,540 rows plus the header). My prediction of 976,215 was off because two sample rows were longer than average (the real average is about 1,157 bytes per row)
+The header has 394 columns, card1 to card6 sit at positions 6 to 11, and 339 columns contain "V"
+Pipe: it sends one command's output into the next command's input
+A fast-forward just moves a branch label. A real merge happens when both branches have diverged, and a conflict happens when both changed the same lines
+Conflict markers: HEAD (your side) sits above =======, and the other branch sits below
+Vim: Esc, then :wq
+git reset --hard is safe only for unpushed commits
+The venv rebuild from requirements.txt passed the import check (with a warm pip cache)
