@@ -12,3 +12,13 @@ def test_bad_amount_is_rejected():
     assert len(rejected_rows)==1
     assert rejected_rows[0]["field"] == "amount"
     assert rejected_rows[0]["value"]=="abc"
+
+
+
+def test_bad_is_fraud_is_rejected():
+    valid_rows, rejected_rows = validate("tests/fixtures/bad_is_fraud.csv")
+    assert len(valid_rows) == 1
+    assert len(rejected_rows) == 1
+    assert rejected_rows[0]["row_number"] == 3
+    assert rejected_rows[0]["field"] == "is_fraud"
+    assert rejected_rows[0]["value"] == "maybe"
