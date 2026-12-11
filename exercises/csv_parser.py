@@ -6,22 +6,15 @@ def validate(file_path:str)->tuple[list[dict], list[dict]]:
     with open(file_path,newline="") as f:
         reader=csv.DictReader(f)
         for line_num, row in enumerate(reader, start=2):
-            try:
-                transaction_id=int(row["transaction_id"])
-                amount=float(row["amount"])
-                is_fraud=int(row["is_fraud"])
-
-                cleaned_row={
-                    "transaction_id":transaction_id,
-                    "amount":amount,
-                    "card_id":row["card_id"],
-                    "is_fraud":is_fraud,
-                }
+            converters=[("transaction_id", int),("amount", float),("is_fraud", int)]
+            cleaned_row={}
+            for field, convert in converters:
+                try:
+                    cleaned_row[field]=convert(row[field])
+                except ValueError as e:
+                    rejected_rows.append({"row_number":line_num,"field":field,"value":row[field],"reason":str(e), "raw":row})
+                    break
+            else:
+                cleaned_row["card_id"]=row["card_id"]
                 valid_rows.append(cleaned_row)
-            except(ValueError) as e:
-                rejected_rows.append({
-                    "row_number":line_num,
-                    "reason":str(e),
-                    "raw":row,
-                })
     return valid_rows, rejected_rows
