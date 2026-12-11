@@ -1,0 +1,6 @@
+transaction_id,amount,card_id,is_fraud
+1001,25.50,A1,0
+1002,100.00,A2,0
+1003,7.25,A1,0
+1004,abc,A3,0
+1005,500.00,A2,1
