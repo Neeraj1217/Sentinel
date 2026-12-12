@@ -44,3 +44,16 @@ Conflict markers: HEAD (your side) sits above =======, and the other branch sits
 Vim: Esc, then :wq
 git reset --hard is safe only for unpushed commits
 The venv rebuild from requirements.txt passed the import check (with a warm pip cache)
+
+
+
+Dec 11 log:
+
+What I built: a CSV parser (validate in exercises/csv_parser.py) that reads a file, converts types, and records bad rows instead of dropping them.
+Design decisions: a rejected row is kept with row_number, field, value, reason and raw. Why: a fraudulent transaction with a garbled amount must not vanish silently.
+for ... else: else gets executed when the for loop cant reach an end.
+Testing: 3 tests with python -m pytest. What a test checks, why the expected values are hard-coded, and what the deliberate 4 == 5 failure showed.
+Errors read: the KeyError: 'amount' was a bug in my test, not the parser. What I learned about reading errors bottom-up.
+Git/GitHub: branch, commits, push, first PR, merge, git pull. What Fast-forward meant on the pull.
+Known limitations: a missing column raises KeyError, and validate is a modest name.
+Hours: Not Measured.
