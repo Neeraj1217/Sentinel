@@ -57,3 +57,32 @@ The venv rebuild from requirements.txt passed the import check (with a warm pip 
 -Git/GitHub: branch, commits, push, first PR, merge, git pull. What Fast-forward meant on the pull.
 -Known limitations: a missing column raises KeyError, and validate is a modest name.
 -Hours: Not Measured.
+
+
+
+## 2026-12-13 
+ The test results and values are:
+ 
+    size is:  1000000
+    Loop:  0.23980559967458248 NumPy:  0.007198800332844257
+
+    size is:  5000000
+    Loop:  1.3659475008025765 NumPy:  0.0447070999071002
+
+    size is:  2500000
+    Loop:  0.6337068006396294 NumPy:  0.01766509935259819
+
+    size is:  500000
+    Loop:  0.12146980036050081 NumPy:  0.002802399918437004
+
+
+the work environment:
+    intel 12450H, 16gb ram, windows 11 64-bit 
+
+
+process: an experiment/program was performed to measure the time taken to add all values using two different methods:
+    method 1: a manual loop. the manual loop had to iterate each element and add value. causing an increased time amount as predicted
+    method 2: a numpy method 'data.sum()'  it took lesser time amount due to the reason being numpy runs over a compiled code over contiguous memory
+
+claim:
+    Summing 0.5M to 5M floats took about 31 to 43 times longer using the manual loop compared to the numpy's data.sum() on my machine, single size per run. 
