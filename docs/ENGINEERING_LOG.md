@@ -69,7 +69,7 @@ The venv rebuild from requirements.txt passed the import check (with a warm pip 
     size is:  5000000
     Loop:  1.3659475008025765 NumPy:  0.0447070999071002
 
-    size is:  2500000
+    size is:  2500000 
     Loop:  0.6337068006396294 NumPy:  0.01766509935259819
 
     size is:  500000
@@ -86,3 +86,67 @@ process: an experiment/program was performed to measure the time taken to add al
 
 claim:
     Summing 0.5M to 5M floats took about 31 to 43 times longer using the manual loop compared to the numpy's data.sum() on my machine, single size per run. 
+
+
+
+## 2026-12-14 to 2026-12-16
+    ## 2026-12-14 to 2026-12-16 — NumPy and Pandas Fundamentals
+
+    **Hours:** 3 hours (estimate, across all three days).
+
+    **Reason for delay:** Progress was interrupted by Claude token exhaustion, which prevented continuing the planned workflow.
+
+    ### NumPy
+    - Practised creating NumPy arrays using `np.array()`.
+    - Explored array properties such as `shape` and `dtype`.
+    - Practised vectorized operations such as multiplying an array by 2.
+    - Learned how aggregation axes work using a 2D array.
+    - Predicted both axis outputs before execution:
+      - `axis=0` produced `[5, 7, 9]`.
+      - `axis=1` produced `[6, 15]`.
+    - Used `np.random.default_rng(0)` to generate reproducible random data.
+    - Used `.tolist()` to convert NumPy arrays into Python lists.
+    - Compared Python loop summation against NumPy's `sum()` using `timeit`.
+
+    ### Pandas Fundamentals
+    Practised inspecting datasets using:
+    - `read_csv()`
+    - `shape`
+    - `dtypes`
+    - `info()`
+    - `describe()`
+    - `head()`
+
+    ### Titanic Dataset Analysis
+    Loaded the Titanic dataset and performed:
+    - Average age calculation.
+    - Gender frequency analysis.
+    - Conditional filtering for passengers older than 60.
+    - Missing-value analysis.
+    - Survival-rate aggregation using `groupby()`.
+    - DataFrame creation and merging using `merge()`.
+
+    **Measured observations:**
+    - Average passenger age: 29.6991.
+    - Male passengers: 577.
+    - Female passengers: 314.
+    - Passengers older than 60: 22.
+    - Missing Age values: 177.
+    - Missing Cabin values: 687.
+    - Missing Embarked values: 2.
+
+    **Survival rates:**
+    
+    | Class | Survival rate |
+    |---|---:|
+    | First | 62.96% |
+    | Second | 47.28% |
+    | Third | 24.24% |
+
+    **Prediction:** First-class passengers would have the highest survival rate. Prediction was correct.
+
+    ### NumPy Performance Explanation
+
+    **Likely, not measured:** NumPy's performance advantage comes from optimized compiled operations and reduced Python-level iteration overhead.
+
+    The benchmark timings were measured on an Intel i7-12450H, 16 GB RAM, Windows 11 64-bit.
