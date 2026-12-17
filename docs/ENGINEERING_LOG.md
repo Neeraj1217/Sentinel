@@ -136,7 +136,7 @@ claim:
     - Missing Embarked values: 2.
 
     **Survival rates:**
-    
+
     | Class | Survival rate |
     |---|---:|
     | First | 62.96% |
@@ -150,3 +150,50 @@ claim:
     **Likely, not measured:** NumPy's performance advantage comes from optimized compiled operations and reduced Python-level iteration overhead.
 
     The benchmark timings were measured on an Intel i7-12450H, 16 GB RAM, Windows 11 64-bit.
+
+
+
+## 2026-12-17 — Backlog Closure and Pandas Exercises
+
+    **Hours:** 1.75 hours (estimate).
+
+    ### Work completed
+
+    **1. Pandas — Titanic analysis**
+    - Created and executed `exercises/pandas_questions.py`.
+    - Practised mean, value counts, conditional filtering and missing-value analysis.
+    - Used `groupby()` to calculate survival rates.
+    - Created a supplementary DataFrame and merged it using `Pclass`.
+
+    **2. NumPy**
+    - Practised aggregation along `axis=0` and `axis=1`.
+    - Predicted both outputs before execution.
+    - Verified the predictions:
+      - `axis=0`: `[5, 7, 9]`
+      - `axis=1`: `[6, 15]`
+
+    **3. Git and GitHub**
+    - Created and pushed the `pandas-questions` branch.
+    - Opened PR #5 and merged it into `main`.
+    - Pulled the merged changes locally.
+    - Deleted the feature branch.
+    - Verified that `main` was clean and synchronized.
+
+    **4. Documentation**
+    - Added the December 14–16 backlog entry.
+    - Recorded approximately 3 hours across those three days (estimate).
+    - Documented the delay caused by Claude token exhaustion.
+    - Added the `Likely, not measured` qualification to the NumPy performance explanation.
+
+    ### Key observations
+
+    - First-class passengers had the highest survival rate (62.96%).
+    - Third-class passengers had the lowest survival rate (24.24%).
+    - Missing cabin information affected 687 of 891 Titanic records.
+    - Learned the importance of distinguishing measured results from inferred explanations.
+
+    ### Git
+    - PR #5 merged successfully.
+    - Engineering log committed as `a40f4a1`.
+    - Changes pushed to GitHub.
+    - Final working tree clean on `main`.
