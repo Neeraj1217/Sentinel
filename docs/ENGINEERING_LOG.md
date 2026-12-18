@@ -197,3 +197,78 @@ claim:
     - Engineering log committed as `a40f4a1`.
     - Changes pushed to GitHub.
     - Final working tree clean on `main`.
+
+## 2026-12-18 — IEEE-CIS Pandas Memory Optimization
+
+**Hours:** Not yet recorded.
+
+### Work completed
+
+**1. Dataset loading and inspection**
+- Loaded `data/train_transaction.csv` using Pandas.
+- Verified dataset dimensions: 590,540 rows × 394 columns.
+- Measured original DataFrame memory consumption using `memory_usage(deep=True)`.
+- Recorded original memory usage: **2,062.07 MB**.
+- Inspected existing data types:
+  - 376 `float64` columns.
+  - 4 `int64` columns.
+  - 14 `object` columns.
+
+**2. Missing-value analysis**
+- Calculated missing-value counts across all 394 columns.
+- Identified the 10 columns with the highest number of missing values.
+- Observed that several features had over 85% missing values.
+- Identified `dist2` as the most incomplete feature, with 552,913 missing values.
+- Recognized that high missingness alone is insufficient justification for dropping a feature.
+
+**3. Pandas memory optimization**
+- Investigated the precision implications of converting `float64` to `float32`.
+- Tested `TransactionAmt` conversion:
+  - Maximum absolute error: 0.000375.
+  - Mean absolute error: approximately 0.00000143.
+  - 263,489 values experienced some precision change.
+- Inspected integer column ranges and confirmed all four `int64` columns safely fit within the `int32` range.
+- Learned how categorical encoding stores unique values and represents individual rows using integer codes.
+- Constructed a dtype mapping for 383 columns:
+  - 376 `float64` → `float32`.
+  - 4 `int64` → `int32`.
+  - `card4`, `card6`, `ProductCD` → `category`.
+- Reloaded the dataset using the optimized dtype mapping.
+
+**4. Memory comparison and validation**
+
+| Metric | Original | Optimized |
+|---|---:|---:|
+| Rows | 590,540 | 590,540 |
+| Columns | 394 | 394 |
+| Memory | 2,062.07 MB | 1,118.02 MB |
+
+- Memory saved: **944.05 MB**.
+- Memory reduction: **45.79%**.
+- Verified that the original and optimized DataFrames have identical shapes.
+- Confirmed all 590,540 rows were retained.
+- Validated that fraud labels remained identical.
+- Validated that `card4`, `card6`, and `ProductCD` retained their original values.
+- Compared floating-point precision across all 376 converted columns.
+- Identified `TransactionAmt` as having the largest observed absolute precision error (0.000375).
+
+**5. Environment**
+
+- Python: 3.14.5
+- Pandas: 2.3.3
+- OS: Windows 11 (64-bit)
+
+### Key observations
+
+- Downcasting numerical columns and using categorical encoding reduced DataFrame memory consumption by approximately 45.79%.
+- `category` is particularly useful for columns containing relatively few unique values.
+- Changing numerical precision introduces small errors that should be evaluated against downstream model performance.
+- High missing-value percentages do not automatically make features useless.
+- Data integrity checks are essential after changing column types.
+- Verified that the CSV contains 590,541 lines, including the header, matching the expected 590,540 transaction records.
+
+### Git
+
+- Created the `pandas-ieee` feature branch.
+- Completed the implementation and validation of the memory optimization exercise.
+- Commit, push and pull request pending.
