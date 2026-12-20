@@ -272,3 +272,32 @@ claim:
 - Created the `pandas-ieee` feature branch.
 - Completed the implementation and validation of the memory optimization exercise.
 - Commit, push and pull request pending.
+
+
+## 2026-12-19: SQL I (SQLite)
+
+- Hours: about 2 (estimate, not timed)
+- Built `data/sample.db` (git-ignored) from the first 1,000 rows of train_transaction.csv, 8 columns, plus a small hand-made `cards` table.
+- SQLite chose these types from the pandas dtypes: TransactionAmt = REAL, card4 = TEXT, TransactionID/isFraud/TransactionDT/card1 = INTEGER. My prediction for TransactionAmt was no prediction recorded.
+- Wrote 8 queries: SELECT, WHERE, ORDER BY, GROUP BY with COUNT and AVG, HAVING, JOIN.
+
+**Results (environment: Windows 11, Python 3.14.5, sqlite3 from the standard library, first 1,000 rows only)**
+- Amount > 100: 351 of 1,000 rows.
+- Transactions per ProductCD: C 161, H 98, R 29, S 26, W 686.
+- Overall fraud rate: 0.015 (1.5%). Full-file rate is about 3.5% (from memory, not yet measured by me), so the first 1,000 rows are not representative.
+- Fraud rate per ProductCD: C 0.0497, H 0.0, R 0.0345, S 0.1154, W 0.0044.
+- card4 groups with more than 50 rows: mastercard 334, visa 648.
+- JOIN counts added up to 1,000 (Amex 10, Discover 8, Mastercard 334, Visa 648). I did not run the `IS NULL` check, so "no missing card4" is assumed, not verified.
+- SQL and pandas matched exactly for overall fraud rate and counts per ProductCD.
+
+**What I learned**
+- WHERE vs HAVING: WHERE runs before grouping since no groups exist and aggregate functions cannot be applied. and HAVING runs after grouping and aggregate functions can be aplied.
+- A bug I made: query 6 used GROUP BY with `fetchone()`, so I got only group C's rate, not the overall rate. Fix: two separate queries.
+- Small groups are noisy: S has 26 rows (about 3 frauds) and Discover has 8 rows, so their rate and average (813) mean little.
+- An inner JOIN drops rows with no match. A LEFT JOIN keeps them, which is safer when a transaction must not be lost.
+- A branch can't be deleted while I'm standing on it (`git branch -d` error). Switch to main first.
+
+**Open items**
+- `check_pandas.py` and `queries.sql` not committed yet.
+- `check_dp.py` should be renamed `check_db.py`.
+- Schedule is behind by about 3 days (CodeVita on Dec 12, a lost day on Dec 15).
