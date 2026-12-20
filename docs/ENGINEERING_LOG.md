@@ -301,3 +301,39 @@ claim:
 - `check_pandas.py` and `queries.sql` not committed yet.
 - `check_dp.py` should be renamed `check_db.py`.
 - Schedule is behind by about 3 days (CodeVita on Dec 12, a lost day on Dec 15).
+
+
+
+## 2026-12-20: SQL II (SQLite)
+
+- Hours: 2h 20m (timed)
+- Loaded `data/titanic.csv` into `data/sample.db` as a `titanic` table (891 rows) and redid five pandas questions in SQL.
+
+**Results (environment: Windows 11, Python 3.14.5, sqlite3 from the standard library)**
+- Average age: 29.69911764705882 in SQL, same as pandas. AVG skips NULLs, so the 177 missing ages were ignored in both.
+- Sex counts: female 314, male 577.
+- Survival rate per class: 0.6296, 0.4728, 0.2424.
+- Passengers over 60: 22.
+- JOIN with a hand-made `classes` table: First 216, Second 184, Third 491 (total 891, nothing dropped).
+- All five matched my Monday pandas answers.
+- COUNT(*) vs COUNT(Age): predicted, result:not run yet (Expected 891 and 714: COUNT(column) skips NULLs, COUNT(*) counts rows.).
+
+**Window function**
+- `ROW_NUMBER() OVER (PARTITION BY Pclass ORDER BY Fare DESC)` numbers rows within each class without collapsing them, unlike GROUP BY.
+- The three passengers tied at 512.3292 got ranks 1, 2, 3, so ROW_NUMBER gives tied rows different numbers.
+- PARTITION BY in my words: partition by helps sql seperate the rows into set of related rows based on the Pclass
+- Without an outer ORDER BY, which class appears first isn't guaranteed.
+
+**Index**
+- Before: `SCAN titanic`. After `CREATE INDEX idx_pclass ON titanic(Pclass)`: `SEARCH titanic USING INDEX idx_pclass (Pclass=?)`.
+- Indexes are stored in the .db file, so my first rerun failed with "index already exists". I added `DROP INDEX IF EXISTS` to make the script repeatable.
+- No timing at 891 rows, so no speedup claim. Why it should help at 590,540 rows (it avoids reading every row) is the standard explanation, not something I measured.
+
+**Mistakes and lessons**
+- My check `COUNT(*) == COUNT(AGE)` with `WHERE Age>60` proved nothing, because the filter already removes NULLs.
+- Typed `original` instead of `origin` in `git push`; Git named the bad word.
+- `git branch -d` doesn't work while standing on that branch.
+
+**Open items**
+- Remove commented-out code in `titanic_queries.py`.
+- Schedule is about 3 days behind (CodeVita Dec 12, lost day Dec 15).
