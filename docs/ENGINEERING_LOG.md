@@ -337,3 +337,70 @@ claim:
 **Open items**
 - Remove commented-out code in `titanic_queries.py`.
 - Schedule is about 3 days behind (CodeVita Dec 12, lost day Dec 15).
+
+
+## 2026-12-21: Scikit-learn I (Logistic Regression & Evaluation Metrics)
+
+- Hours: Not recorded (add actual timed hours).
+- Loaded the breast cancer dataset using `sklearn.datasets.load_breast_cancer(as_frame=True)` and trained a Logistic Regression classifier.
+- Used a sequential 70/30 train-test split with `iloc`, resulting in 398 training rows and 171 testing rows.
+
+**Results (environment: Windows 11, Python 3.14.5, scikit-learn; exact scikit-learn version not recorded)**
+
+- Dataset shape: 569 rows × 31 columns.
+- Target distribution: class 1 = 357, class 0 = 212.
+- Training class-1 proportion: 0.5653 (56.53%).
+- Testing class-1 proportion: 0.7719 (77.19%).
+- Trained `LogisticRegression(max_iter=5000)`.
+- Test accuracy: 0.9356725146 (93.57%), approximately 160 correct predictions out of 171.
+
+**Confusion Matrix, Precision and Recall**
+
+Confusion matrix:
+```text
+[[ 39   0]
+ [ 11 121]]
+```
+
+Interpreted as `[[TN, FP], [FN, TP]]`:
+
+- True Negatives: 39
+- False Positives: 0
+- False Negatives: 11
+- True Positives: 121
+
+- Precision: 1.0 (100%).
+- Recall: 0.9166666667 (91.67%).
+- Manual precision calculation: 121 / (121 + 0) = 1.0.
+- Manual recall calculation: 121 / (121 + 11) = 0.9167.
+- Predicted that precision would be higher than recall before examining the results.
+
+**Average Precision (PR-AUC)**
+
+- Used `model.predict_proba(X_test)[:, 1]` to obtain class-1 probabilities.
+- Calculated Average Precision using `average_precision_score(y_test, probs)`.
+- Average Precision: 0.9990279489 (~99.90%).
+- Unlike accuracy, Average Precision evaluates precision across different classification thresholds.
+- The high AP score indicates excellent ranking performance on this particular test set. It does not mean classification accuracy is 99.90%.
+
+**Observations and mistakes**
+
+- Precision was 100% despite 11 incorrect predictions because all 11 errors were false negatives. There were zero false positives.
+- Recall was lower because the model missed 11 actual class-1 observations.
+- Learned that precision does not penalise false negatives, whereas recall does.
+- Identified that the dataset uses class 0 = malignant and class 1 = benign. Therefore, the current precision and recall measure identification of benign cases.
+- The sequential split created a substantial difference in class distribution between training (56.53% class 1) and testing (77.19% class 1).
+- This makes the evaluation potentially sensitive to dataset ordering. A stratified random split should be investigated.
+- Initially did not understand why precision could be 100% despite classification errors or how changing the classification threshold affects precision and recall.
+
+**Open items**
+
+- Study classification thresholds and `predict_proba()` in depth.
+- Experiment with thresholds 0.2, 0.3, 0.5, 0.7 and 0.8.
+- Calculate F1-score at different thresholds.
+- Understand and plot the Precision-Recall curve.
+- Compare Average Precision with ROC-AUC.
+- Revisit train-test splitting using `train_test_split` with stratification.
+- Complete the conceptual study of precision, recall, confusion matrices and class imbalance.
+- Git commit, push and PR for today's work.
+- Add actual timed hours to this entry.
