@@ -404,3 +404,277 @@ Interpreted as `[[TN, FP], [FN, TP]]`:
 - Complete the conceptual study of precision, recall, confusion matrices and class imbalance.
 - Git commit, push and PR for today's work.
 - Add actual timed hours to this entry.
+
+# December 23, 2026 — IEEE-CIS Transaction EDA
+
+**Project:** SENTINEL  
+**Task:** Exploratory Data Analysis (EDA) on IEEE-CIS Fraud Detection Dataset  
+**Dataset:** `data/train_transaction.csv`  
+**Environment:** Python 3.14.5 | Pandas 2.3.3 | Windows 11  
+**Status:** Completed
+
+---
+
+## 1. Objective
+
+Perform exploratory data analysis on the IEEE-CIS Fraud Detection dataset to understand:
+
+- The distribution of legitimate and fraudulent transactions.
+- Overall fraud percentage and class imbalance.
+- Daily transaction volume and its fluctuations.
+- Daily fraudulent transaction counts and fraud percentages.
+- The relationship between daily transaction volume and fraud rate.
+
+The analysis was performed using Pandas and Matplotlib.
+
+## 2. Initial Predictions
+
+Before running the analysis, I made the following predictions:
+
+1. Daily transaction volume would remain relatively consistent, with some fluctuations potentially caused by external factors.
+2. The daily fraud percentage would remain relatively consistent around 3.5%.
+3. Weekends would have higher transaction volumes than weekdays.
+
+These predictions were recorded before examining the results.
+
+## 3. Dataset Overview
+
+Loaded the dataset using only the following columns:
+
+- `TransactionID`
+- `isFraud`
+- `TransactionDT`
+
+Used `usecols` in `pd.read_csv()` to avoid loading unnecessary columns during this initial analysis.
+
+**Dataset measurements:**
+
+| Metric | Value |
+|---|---:|
+| Rows | 590,540 |
+| Columns loaded | 3 |
+| Memory usage | 13.52 MB |
+| Total transactions | 590,540 |
+
+The resulting DataFrame shape was `(590540, 3)`.
+
+## 4. Fraud Distribution Analysis
+
+Calculated the total number of fraudulent and legitimate transactions.
+
+| Transaction Type | Count | Percentage |
+|---|---:|---:|
+| Legitimate (0) | 569,877 | 96.501% |
+| Fraudulent (1) | 20,663 | 3.499% |
+| **Total** | **590,540** | **100%** |
+
+**Overall fraud rate:** 3.499%
+
+Used:
+- Boolean conditions and `.sum()` to count fraudulent and legitimate transactions.
+- `.mean()` on the binary `isFraud` column to calculate the fraud rate.
+- `.value_counts()` to examine class distribution.
+- `.value_counts(normalize=True)` to calculate normalized proportions.
+
+**Observation:**
+
+The dataset is significantly imbalanced. Legitimate transactions account for approximately 96.5% of the observations, while fraudulent transactions account for approximately 3.5%.
+
+This imbalance is important when developing fraud detection models because accuracy alone may be misleading.
+
+## 5. Transaction Time Analysis
+
+Examined the `TransactionDT` column using `.describe()`, `.min()`, and `.max()`.
+
+| Metric | Value |
+|---|---:|
+| Minimum | 86,400 seconds |
+| Maximum | 15,811,131 seconds |
+| Duration | Approximately 182 days |
+
+Since `TransactionDT` represents elapsed seconds, created a relative day column:
+
+`df["day"] = df["TransactionDT"] // 86400`
+
+**Results:**
+
+- Unique days: 182
+- First day: Day 1
+- Last day: Day 182
+
+These are relative elapsed-time buckets, not calendar dates.
+
+## 6. Daily Transaction Volume Analysis
+
+Grouped transactions by the derived `day` column using `groupby()` and `.size()`.
+
+### Statistical Summary
+
+| Metric | Value |
+|---|---:|
+| Number of days | 182 |
+| Mean | 3,244.73 |
+| Standard deviation | 827.19 |
+| Minimum | 2,048 |
+| 25th percentile | 2,786.75 |
+| Median | 3,049.50 |
+| 75th percentile | 3,399.75 |
+| Maximum | 6,852 |
+
+**Lowest transaction volume:**
+- Day 136
+- 2,048 transactions
+
+**Highest transaction volume:**
+- Day 22
+- 6,852 transactions
+
+### Visualization Observations
+
+Created a line plot using Matplotlib to visualize daily transaction volume.
+
+Observations:
+
+1. Transaction volume was noticeably higher and more volatile during the initial 25 days.
+2. After Day 25, daily transaction volume was generally lower, mostly fluctuating between approximately 2,500 and 3,500.
+3. Additional spikes appeared around Days 92 and 124.
+4. The maximum transaction volume occurred on Day 22.
+
+**Prediction evaluation:**
+
+My prediction that daily transaction volume would remain relatively consistent was incorrect.
+
+The dataset exhibits considerable variation in daily transaction volume.
+
+## 7. Daily Fraud Analysis
+
+Grouped the dataset by `day` and calculated:
+
+- Total transactions per day.
+- Fraudulent transactions per day.
+- Daily fraud rate.
+
+Used Pandas `groupby()` and `agg()`.
+
+### Statistical Summary
+
+| Metric | Value |
+|---|---:|
+| Mean daily transactions | 3,244.73 |
+| Mean daily fraudulent transactions | 113.53 |
+| Mean daily fraud rate | 3.605% |
+| Standard deviation of daily fraud rate | 0.998 percentage points |
+| Minimum daily fraud rate | 1.097% |
+| Maximum daily fraud rate | 6.994% |
+
+**Highest fraud percentage:**
+- Day 59
+- 6.994%
+
+**Lowest fraud percentage:**
+- Day 25
+- 1.097%
+
+### Selected Day Comparison
+
+| Day | Total Transactions | Fraudulent Transactions | Fraud Rate |
+|---|---:|---:|---:|
+| 22 | 6,852 | 147 | 2.145% |
+| 25 | 5,742 | 63 | 1.097% |
+| 59 | 2,402 | 168 | 6.994% |
+
+### Visualization Observations
+
+Created a line plot to visualize daily fraud percentages.
+
+Observations:
+
+1. Fraud rates fluctuated considerably across the 182 days.
+2. The initial days generally exhibited lower fraud percentages.
+3. Fraud rates became more volatile during the subsequent period.
+4. Day 59 recorded the highest fraud percentage at approximately 6.99%.
+5. The lowest fraud percentage occurred on Day 25 at approximately 1.10%.
+
+**Prediction evaluation:**
+
+My prediction that daily fraud percentages would remain relatively consistent around 3.5% was incorrect.
+
+Although the overall fraud rate is approximately 3.5%, individual daily fraud rates vary considerably.
+
+**Additional observation:**
+
+The mean daily fraud rate (3.605%) differs from the overall fraud rate (3.499%).
+
+This happens because the mean daily rate gives every day equal weight, whereas the overall fraud rate considers every transaction equally.
+
+## 8. Transaction Volume vs. Fraud Rate Correlation
+
+Investigated whether daily transaction volume and daily fraud percentage were linearly associated.
+
+Calculated the Pearson correlation coefficient between:
+
+- `daily_transactions`
+- `daily_fraud["fraud_rate"]`
+
+**Result:**
+
+Correlation coefficient = **-0.417981**
+
+### Interpretation
+
+The result indicates a moderate negative linear association between daily transaction volume and daily fraud rate.
+
+This suggests that:
+
+- Higher daily transaction volumes tend to be associated with lower fraud percentages.
+- Lower daily transaction volumes tend to be associated with higher fraud percentages.
+
+However, this does not establish that increasing transaction volume causes fraud rates to decrease.
+
+Correlation does not imply causation.
+
+## 9. Limitations
+
+The analysis has several limitations:
+
+1. **Daily aggregation:** The original dataset contains 590,540 transactions, but the correlation analysis uses only 182 daily observations.
+
+2. **Correlation versus causation:** The negative correlation does not establish a causal relationship between transaction volume and fraud rate.
+
+3. **Equal weighting:** Each day receives equal weight in the correlation calculation, regardless of the number of transactions on that day.
+
+4. **Calendar mapping:** `TransactionDT` represents elapsed time rather than directly providing calendar dates. Therefore, the prediction about weekends having higher transaction volumes could not be verified.
+
+5. **Unexplained patterns:** The observed spikes and fluctuations have not been investigated sufficiently to establish their underlying causes.
+
+## 10. Key Learnings
+
+Through this exercise, I practiced:
+
+- Loading selected columns from a large CSV using `usecols`.
+- Measuring DataFrame memory usage.
+- Calculating class distributions and fraud percentages.
+- Using Boolean indexing and aggregation.
+- Understanding the behavior of `.mean()` on binary columns.
+- Working with `value_counts()` and normalized distributions.
+- Understanding elapsed-time data and creating relative day buckets.
+- Using `groupby()`, `.size()`, and `.agg()` for time-based aggregation.
+- Calculating daily fraud rates.
+- Visualizing time-series patterns using Matplotlib.
+- Calculating and interpreting Pearson correlation.
+- Distinguishing correlation from causation.
+- Comparing initial hypotheses against actual experimental results.
+
+## 11. Final Conclusion
+
+The IEEE-CIS dataset contains 590,540 transactions, of which approximately 3.499% are fraudulent.
+
+Daily transaction volume and daily fraud percentages both exhibit considerable variation across the 182-day observation period.
+
+The Pearson correlation coefficient of -0.418 indicates a moderate negative linear association between daily transaction volume and fraud rate.
+
+The initial predictions about consistent transaction volume and consistent daily fraud percentages were not supported by the observations.
+
+The weekend-related prediction remains unverified because the dataset's elapsed-time values have not been mapped to actual calendar dates.
+
+This exercise establishes an initial understanding of the dataset and provides a foundation for more detailed fraud analysis and feature engineering.
