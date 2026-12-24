@@ -678,3 +678,127 @@ The initial predictions about consistent transaction volume and consistent daily
 The weekend-related prediction remains unverified because the dataset's elapsed-time values have not been mapped to actual calendar dates.
 
 This exercise establishes an initial understanding of the dataset and provides a foundation for more detailed fraud analysis and feature engineering.
+
+
+
+## December 24, 2026 — Proxy Entity Analysis & ADR-001
+
+**Time spent:** 2.5 hours  
+**Branch:** `proxy-entity`  
+**Dataset:** IEEE-CIS `train_transaction.csv`  
+**Environment:** Python 3.14.5, Pandas 2.3.3, Windows 11
+
+### 1. Objective
+
+Investigate whether `card1 + addr1 + P_emaildomain` can serve as a useful proxy entity for grouping transactions.
+
+Evaluate the impact of missing attributes on proxy uniqueness and frequency distributions.
+
+### 2. Pre-experiment Predictions
+
+| Metric | Prediction | Actual |
+|---|---:|---:|
+| Unique proxies / total transactions | ~30% | 15.30% |
+| Singleton proxies / unique proxies | ≥50% | 48.37% |
+| Transactions with at least one missing attribute | ~20% | 26.73% |
+| Incomplete proxies among top 100 | ~10% | 41% |
+
+**Confidence in predictions:** Approximately 20%.
+
+### 3. Missing Value Analysis
+
+Total transactions: 590,540
+
+| Attribute | Missing values |
+|---|---:|
+| card1 | 0 |
+| addr1 | 65,706 |
+| P_emaildomain | 94,456 |
+
+Missing attributes per transaction:
+
+| Missing attributes | Transactions |
+|---|---:|
+| 0 | 432,668 |
+| 1 | 155,582 |
+| 2 | 2,290 |
+
+Transactions with at least one missing attribute: 157,872 (26.73%).
+
+### 4. Proxy Construction
+
+Created composite proxies using:
+
+`card1 + addr1 + P_emaildomain`
+
+Missing values were replaced with the sentinel value `MISSING`.
+
+A separate `missing_count` column was maintained to distinguish complete and incomplete proxies.
+
+Results:
+
+- Total unique proxies: 90,375
+- Singleton proxies: 43,718
+- Singleton percentage: 48.37%
+- Maximum proxy frequency: 4,015
+
+### 5. Complete vs Incomplete Proxy Analysis
+
+| Metric | Complete | Incomplete |
+|---|---:|---:|
+| Transactions | 432,668 | 157,872 |
+| Unique proxies | 73,407 | 16,968 |
+| Singleton proxies | 36,502 | 7,216 |
+| Singleton percentage | 49.73% | 42.53% |
+| Maximum frequency | 2,242 | 4,015 |
+
+Additional observations:
+
+- Incomplete proxies represent 18.77% of all unique proxies.
+- 6 out of the 10 most frequent proxies were incomplete.
+- 41 out of the 100 most frequent proxies were incomplete (41%).
+
+Incomplete proxies are disproportionately represented among high-frequency groups.
+
+However, this is an observed association, not proof that missingness causes collisions.
+
+### 6. Engineering Decision
+
+Created `docs/ADR-001-data-strategy.md`.
+
+Evaluated three approaches:
+
+- Option A: Exclude incomplete records.
+- Option B: Sentinel-based proxy construction.
+- Option C: Partial proxy construction.
+
+**Selected Option B for initial implementation.**
+
+Incomplete proxies will be retained but distinguished from complete proxies during subsequent analysis and feature engineering.
+
+This decision may be revised after evaluating downstream model performance.
+
+### 7. Key Learnings
+
+1. Composite identifiers can group transactions but cannot establish verified customer identity.
+2. Missing attributes can reduce proxy distinctiveness.
+3. High proxy frequency does not imply high entity-identification reliability.
+4. Entity identification and fraud prediction are separate problems.
+5. Missingness itself may contain useful information for fraud detection.
+
+### 8. Limitations and Future Work
+
+- No actual customer identities are available to validate proxy accuracy.
+- No fraud-rate comparison between complete and incomplete proxies has been performed yet.
+- No predictive model evaluation has been conducted.
+- Further investigation is needed to determine whether proxy-based features improve fraud detection.
+
+### 9. Execution
+
+Executed:
+
+`exercises/proxy_entity.py`
+
+Measured results using Pandas value counts, grouping and missing-value analysis.
+
+**Status:** Experiment completed. ADR drafted. Git commit, push, PR and merge pending.
