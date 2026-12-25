@@ -405,6 +405,19 @@ Interpreted as `[[TN, FP], [FN, TP]]`:
 - Git commit, push and PR for today's work.
 - Add actual timed hours to this entry.
 
+## 2026-12-22
+
+**Hours:** 2 hours (estimate).
+
+**Focus:** Reviewing and consolidating Scikit-learn concepts from December 21.
+
+**Reason for the pause:** I did not have a sufficiently clear understanding of the operations and evaluation concepts used during the December 21 Logistic Regression experiment. Rather than moving immediately to another task, I spent time revisiting the previous work and understanding the operations performed.
+
+**Key takeaway:** Completing an implementation without understanding the underlying operations is not meaningful progress. I prioritized conceptual clarity before proceeding to the next experiment.
+
+
+
+
 # December 23, 2026 — IEEE-CIS Transaction EDA
 
 **Project:** SENTINEL  
@@ -681,8 +694,8 @@ This exercise establishes an initial understanding of the dataset and provides a
 
 
 
-## December 24, 2026 — Proxy Entity Analysis & ADR-001
-
+## 2026-12-24
+**Focus:** Proxy Entity Analysis & ADR-001
 **Time spent:** 2.5 hours  
 **Branch:** `proxy-entity`  
 **Dataset:** IEEE-CIS `train_transaction.csv`  
@@ -795,10 +808,12 @@ This decision may be revised after evaluating downstream model performance.
 
 ### 9. Execution
 
-Executed:
-
-`exercises/proxy_entity.py`
+Executed `exercises/proxy_entity.py`.
 
 Measured results using Pandas value counts, grouping and missing-value analysis.
 
-**Status:** Experiment completed. ADR drafted. Git commit, push, PR and merge pending.
+**Git status:**
+- Changes committed and pushed.
+- Changes merged into `main`.
+- Local and remote feature branches deleted.
+- `main` synchronized with `origin/main`.
