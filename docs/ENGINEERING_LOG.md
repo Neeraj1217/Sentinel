@@ -406,7 +406,6 @@ Interpreted as `[[TN, FP], [FN, TP]]`:
 - Add actual timed hours to this entry.
 
 ## 2026-12-22
-
 **Hours:** 2 hours (estimate).
 
 **Focus:** Reviewing and consolidating Scikit-learn concepts from December 21.
@@ -417,9 +416,9 @@ Interpreted as `[[TN, FP], [FN, TP]]`:
 
 
 
+## 2026-12-23
 
-# December 23, 2026 — IEEE-CIS Transaction EDA
-
+**Focus:** IEEE-CIS Transaction EDA
 **Project:** SENTINEL  
 **Task:** Exploratory Data Analysis (EDA) on IEEE-CIS Fraud Detection Dataset  
 **Dataset:** `data/train_transaction.csv`  
@@ -817,3 +816,117 @@ Measured results using Pandas value counts, grouping and missing-value analysis.
 - Changes merged into `main`.
 - Local and remote feature branches deleted.
 - `main` synchronized with `origin/main`.
+
+
+## 2026-12-26 — Proxy Fraud Rate Analysis
+
+### 1. Objective
+
+Investigate whether proxy completeness and frequency are associated with different fraud rates.
+
+Additionally, examine the fraud rates of the ten most frequently occurring proxies.
+
+Used the existing composite proxy:
+
+`card1 + addr1 + P_emaildomain`
+
+The `isFraud` column was included to calculate transaction-level fraud rates.
+
+### 2. Pre-experiment Predictions
+
+Dataset baseline fraud rate: 3.499%.
+
+Recorded the following predictions before calculating the fraud rates:
+
+1. Incomplete proxies would have a higher fraud rate than complete proxies.
+2. Singleton proxies would have a lower fraud rate than repeat proxies.
+3. The top 10 most frequent proxies would have a higher fraud rate than the dataset baseline.
+
+All three predictions were directionally correct.
+
+### 3. Complete vs Incomplete Proxy Fraud Analysis
+
+| Group | Transactions | Fraudulent Transactions | Fraud Rate |
+|---|---:|---:|---:|
+| Complete | 432,668 | 10,434 | 2.4115% |
+| Incomplete | 157,872 | 10,229 | 6.4793% |
+
+Incomplete proxies had a substantially higher observed fraud rate than complete proxies.
+
+### 4. Singleton vs Repeat Proxy Fraud Analysis
+
+| Group | Transactions | Fraudulent Transactions | Fraud Rate |
+|---|---:|---:|---:|
+| Singleton | 43,718 | 1,167 | 2.6694% |
+| Repeat | 546,822 | 19,496 | 3.5653% |
+
+Repeat proxies had a higher observed fraud rate than singleton proxies.
+
+### 5. Top 10 Most Frequent Proxy Fraud Analysis
+
+Calculated individual fraud rates for the ten most frequent proxies.
+
+| Proxy | Transactions | Fraudulent | Fraud Rate |
+|---|---:|---:|---:|
+| 15885_MISSING_hotmail.com | 4,015 | 81 | 2.0174% |
+| 15885_MISSING_gmail.com | 3,840 | 281 | 7.3177% |
+| 17188_299.0_gmail.com | 2,242 | 40 | 1.7841% |
+| 12695_325.0_gmail.com | 2,047 | 119 | 5.8134% |
+| 9500_204.0_gmail.com | 1,953 | 65 | 3.3282% |
+| 3154_MISSING_hotmail.com | 1,894 | 63 | 3.3263% |
+| 9633_MISSING_gmail.com | 1,758 | 470 | 26.7349% |
+| 3154_MISSING_gmail.com | 1,543 | 164 | 10.6286% |
+| 12839_264.0_gmail.com | 1,476 | 19 | 1.2873% |
+| 15775_330.0_MISSING | 1,453 | 0 | 0.0000% |
+
+**Combined top 10 results:**
+
+- Transactions: 22,221
+- Fraudulent transactions: 1,302
+- Combined fraud rate: 5.8593%
+- Dataset baseline: 3.499%
+
+The combined fraud rate was higher than the dataset baseline.
+
+However, individual proxy fraud rates varied considerably, ranging from 0% to approximately 26.73%.
+
+### 6. Key Observations
+
+1. Incomplete proxies had a considerably higher fraud rate than complete proxies.
+2. Repeat proxies had a higher fraud rate than singleton proxies.
+3. The ten most frequent proxies had a combined fraud rate above the dataset baseline.
+4. High-frequency proxies did not consistently exhibit high fraud rates.
+5. Missingness and proxy frequency may contain useful information for fraud detection.
+
+### 7. Engineering Assessment and Limitations
+
+The experiment provides evidence of associations between proxy characteristics and observed fraud rates.
+
+Proxy completeness, frequency and individual proxy identities are potential candidates for fraud-detection features.
+
+However:
+
+- These comparisons are descriptive and do not establish predictive performance.
+- Missingness does not necessarily cause fraud.
+- A frequently occurring proxy is not necessarily fraudulent.
+- No model evaluation has been performed to establish whether these features improve fraud detection.
+
+**Temporal leakage consideration:**
+
+Proxy frequency must be calculated using only information available before the transaction being evaluated.
+
+Using frequencies calculated across the entire dataset would introduce future information into the model.
+
+Further validation is required before using these features in a predictive model.
+
+### 8. Execution
+
+Executed `exercises/proxy_entity.py`.
+
+Command used:
+
+```powershell
+& 'c:\dev\SENTINEL\venv\Scripts\python.exe' 'c:\dev\SENTINEL\exercises\proxy_entity.py'
+```
+
+Used Pandas for filtering, grouping, aggregation and fraud-rate calculations.
