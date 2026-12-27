@@ -930,3 +930,42 @@ Command used:
 ```
 
 Used Pandas for filtering, grouping, aggregation and fraud-rate calculations.
+
+
+## 2026-12-27: Identity merge
+
+- Hours: about 17 minutes for the analysis (timed). Wrap-up (PR, log) not included.
+- Branch: `identity-merge`, script `exercises/identity_merge.py`
+
+**Environment:** Windows 11, Python 3.14.5, pandas 2.3.3, full `train_identity.csv` and 3 columns of `train_transaction.csv` (`TransactionID`, `isFraud`, `TransactionDT`).
+
+**Predictions (before running)**
+- Identity file has fewer rows than transactions: yes, I predicted fewer. Result: correct.
+- `TransactionID` is the join key: predicted yes. Result: correct.
+- Rows after the merge: predicted 590,540. Result: correct.
+- Number of `both`: predicted: Could not predict. Result: 144,233.
+- Fraud rate with vs without identity: Result: see below.
+
+**Results (command: `trans.merge(ident, on="TransactionID", how="left", indicator=True)`)**
+- Identity file shape: (144,233, 41), so 40 identity columns plus `TransactionID`.
+- `TransactionID` unique in the identity file: True.
+- Rows before merge: 590,540. After: 590,540.
+- `_merge` counts: both = 144,233, left_only = 446,307, right_only = 0.
+- Share of transactions with an identity row: about 24.4% (144,233 / 590,540).
+- Fraud rate, with identity: 0.07847 (7.85%). Without identity: 0.020939 (2.09%).
+- Command for rates: `merged.groupby("_merge", observed=True)["isFraud"].mean()`
+
+**What I learned**
+- A left join kept all 590,540 rows because `TransactionID` is unique on the right side, so each transaction matches at most one identity row. If it repeated, the row count would have grown. (Correction: I first thought the join "removed duplicates". It did not.)
+- `right_only = 0` means every identity row matched a transaction.
+- Having identity data is linked to a higher fraud rate (about 3.7 times, my arithmetic). I don't know why. It could be how the data was collected.
+- `_merge` is a label about how I built the table, not a feature. I should not use it as a model input. Whether a "has identity" flag could exist at scoring time in a live system is a question for later (training/serving skew).
+
+**Mistakes and notes**
+- Nothing.
+
+**Open items**
+- Commit, push, PR and merge for `identity-merge`: done
+- Friday's PR cleanup: done
+- Saturday's proxy fraud rates (complete vs incomplete, singleton vs repeat): done
+- Next: Monday Dec 28, missing share per column (top 20) and a leakage-suspects list.
