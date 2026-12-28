@@ -969,3 +969,82 @@ Used Pandas for filtering, grouping, aggregation and fraud-rate calculations.
 - Friday's PR cleanup: done
 - Saturday's proxy fraud rates (complete vs incomplete, singleton vs repeat): done
 - Next: Monday Dec 28, missing share per column (top 20) and a leakage-suspects list.
+
+
+## 2026-12-28: Missing values and leakage suspects
+
+- Hours: 26 minutes (timed).
+- Branch: `missing-values`, script `exercises/missing_values.py`
+
+**Environment:** Windows 11, Python 3.14.5, pandas 2.3.3, full `train_transaction.csv` and `train_identity.csv`.
+
+**Predictions (before running)**
+- Not recorded for this experiment.
+
+**Results (command: `trans.merge(ident, on="TransactionID", how="left")`)**
+- Merged dataset shape: (590,540, 434).
+- Total columns: 434.
+- Columns with zero missing values: 20.
+
+**Top 20 columns by missing-value share**
+
+| Rank | Column | Missing share |
+|---:|---|---:|
+| 1 | id_24 | 99.1962% |
+| 2 | id_25 | 99.1310% |
+| 3 | id_07 | 99.1271% |
+| 4 | id_08 | 99.1271% |
+| 5 | id_21 | 99.1264% |
+| 6 | id_26 | 99.1257% |
+| 7 | id_27 | 99.1247% |
+| 8 | id_23 | 99.1247% |
+| 9 | id_22 | 99.1247% |
+| 10 | dist2 | 93.6284% |
+| 11 | D7 | 93.4099% |
+| 12 | id_18 | 92.3607% |
+| 13 | D13 | 89.5093% |
+| 14 | D14 | 89.4695% |
+| 15 | D12 | 89.0410% |
+| 16 | id_04 | 88.7689% |
+| 17 | id_03 | 88.7689% |
+| 18 | D6 | 87.6068% |
+| 19 | id_33 | 87.5895% |
+| 20 | id_09 | 87.3123% |
+
+**What I learned**
+- The columns with the highest missing-value shares are predominantly identity-related (`id_*`) features.
+- The most-missing column, `id_24`, is missing in approximately 99.2% of transactions.
+- Transaction-related columns such as `dist2`, `D7`, `D12`, `D13` and `D14` also have substantial missingness.
+- Only 20 of the 434 columns have no missing values.
+- Missingness itself may contain useful information for fraud detection, but this needs to be tested rather than assumed.
+
+**Leakage suspects (not verified)**
+
+Reviewed the available IEEE-CIS dataset descriptions before identifying potential concerns.
+
+| Feature/group | Reason for investigation |
+|---|---|
+| `TransactionID` | Unique transaction identifier; could encourage memorization or expose dataset ordering patterns. |
+| `TransactionDT` | Contains temporal information. Random train-validation splitting could produce unrealistic validation results by mixing earlier and later transactions. |
+| `C1–C14` | Count-related features; exact calculation windows and information availability need investigation. |
+| `D1–D15` | Time-delta features; reference events and availability at scoring time need investigation. |
+| `M1–M9` | Match-related features; need to establish when the matching information becomes available. |
+| `V1–V339` | Engineered features with undisclosed individual definitions and construction details. |
+| `id_01–id_38` | Identity-related features; individual definitions and scoring-time availability need further investigation. |
+| `isFraud` | Actual prediction target. Must be excluded from model input features. |
+
+These are suspects, not verified leakage.
+
+**Important distinction:** An identifier, anonymized feature or temporal feature is not automatically leakage. A feature becomes problematic when it contains information unavailable at prediction time or information derived from the outcome. Further investigation is required.
+
+**Mistakes and notes**
+- Pre-experiment predictions were not recorded.
+- The dataset documentation provides broad feature descriptions but does not disclose enough detail to establish the exact construction and availability of every engineered feature.
+- No actual leakage has been confirmed in this experiment.
+
+**Open items**
+- Missing-value analysis: done.
+- Top 20 missing-value columns: documented.
+- Leakage-suspects list: documented, not verified.
+- Commit, push, PR and merge for `missing-values`: pending.
+- Next: further investigate feature availability and leakage risks before model development.
