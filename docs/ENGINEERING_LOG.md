@@ -1122,3 +1122,57 @@ Implement a reusable chronological splitting function using `TransactionDT`, all
 - Engineering log entry: to be committed.
 - Commit, push, PR and merge for `time-split`: pending.
 - Next: proceed with the next planned SENTINEL task.
+- imports only work via python -m pytest
+
+## 2026-12-30: First logistic regression baseline
+
+- Hours: 45 minutes (timed).
+- Branch: `baseline-lr`
+- Script: `ml/baseline.py`
+
+**Environment:** Windows 11, Python 3.14.5, pandas 2.3.3, NumPy 2.5.5, scikit-learn 1.9.1.
+
+**Predictions (before running)**
+- Always-negative accuracy: approximately 97%.
+- Expected Average Precision: approximately 0.034, close to the validation fraud prevalence.
+
+**Objective**
+
+Establish a first machine learning baseline using logistic regression on five numeric features: `TransactionAmt`, `C1`, `C2`, `C5`, and `C6`.
+
+Used the existing chronological time-based split:
+- Train: 437,511 rows.
+- Validation: 74,487 rows.
+- Test: 78,542 rows.
+
+The test partition was left untouched.
+
+**Preprocessing and model**
+
+- Checked missing values in the selected features; all five had zero missing values, so imputation was unnecessary.
+- Used `StandardScaler` followed by `LogisticRegression(max_iter=1000)` in a scikit-learn pipeline.
+- Fitted the pipeline on training data and evaluated on validation data.
+
+**Results**
+
+Validation fraud prevalence: 3.4274%.
+
+| Metric | Result |
+|---|---:|
+| Model accuracy | 0.9664 |
+| Always-negative accuracy | 0.9657 |
+| Average Precision | 0.1446 |
+| Recall at precision ≥ 50% | 0.09166 |
+| Selected probability threshold | 0.05391 |
+| Precision at selected threshold | 0.50649 |
+
+The selected threshold maximized recall among the evaluated thresholds achieving at least 50% precision.
+
+**Observations and learnings**
+
+- Predicted Average Precision was approximately 0.034; the measured result was 0.1446, around 4.2 times the validation fraud prevalence.
+- Accuracy improved only slightly over the always-negative baseline, demonstrating why accuracy alone is insufficient for evaluating an imbalanced classification problem.
+- At the selected operating point, the model achieved approximately 50.65% precision but detected only 9.17% of actual fraud cases.
+- The selected threshold was determined using validation data. Its operating-point metrics should not be treated as an unbiased estimate of final generalization performance.
+- StandardScaler was fitted through the pipeline on training data only.
+- This is an initial baseline, not a production-ready fraud detection model.
