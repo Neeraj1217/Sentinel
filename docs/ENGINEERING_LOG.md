@@ -1048,3 +1048,77 @@ These are suspects, not verified leakage.
 - Leakage-suspects list: documented, not verified.
 - Commit, push, PR and merge for `missing-values`: pending.
 - Next: further investigate feature availability and leakage risks before model development.
+
+## 2026-12-29: Time-based train/validation/test split
+
+- Hours: 2.
+- Branch: `time-split`, module `ml/split.py`, test `tests/test_split.py`
+
+**Objective**
+
+Implement a reusable chronological splitting function using `TransactionDT`, allocating approximately 70% of days to training, 15% to validation and 15% to testing.
+
+**Predictions (before running)**
+- No defensible prediction made for the fraud rates across the three partitions.
+
+**Implementation**
+- Created `time_based_split()` in `ml/split.py`.
+- Default proportions: 70% train, 15% validation, 15% test.
+- Converted `TransactionDT` into day buckets using integer division by 86,400.
+- Allocated distinct days rather than individual transaction rows to prevent transactions from the same day being split across partitions.
+- Added input validation for:
+  - Missing `TransactionDT` column.
+  - Missing timestamp values.
+  - Proportions that do not sum to 1.
+  - Non-positive proportions.
+  - Insufficient distinct days to create all three partitions.
+- Function returns three independent DataFrames.
+
+**Results (full IEEE-CIS transaction dataset)**
+
+- Total transactions: 590,540.
+- Distinct days: 182.
+- Day allocation: 127 train, 27 validation, 28 test.
+
+| Partition | Days | Transactions | Fraud rate |
+|---|---:|---:|---:|
+| Train | 127 | 437,511 | 3.5053% |
+| Validation | 27 | 74,487 | 3.4274% |
+| Test | 28 | 78,542 | 3.5319% |
+| Total | 182 | 590,540 | 3.4990% |
+
+**Date boundaries (TransactionDT)**
+- Train: 86,400 – 11,059,183.
+- Validation: 11,059,220 – 13,391,998.
+- Test: 13,392,056 – 15,811,131.
+
+**What I learned**
+- Splitting by individual rows can distribute transactions from the same day across multiple partitions.
+- Converting timestamps into day buckets allows the split to preserve daily grouping.
+- Chronological separation is important for evaluating fraud detection models on future transactions.
+- Fraud rates were relatively consistent across the three partitions, with validation slightly lower than training and testing.
+- The split function can be reused with different proportions.
+
+**Testing**
+
+- Created `tests/test_split.py`.
+- Verified that the maximum training timestamp is earlier than the minimum validation timestamp.
+- Verified that the maximum validation timestamp is earlier than the minimum test timestamp.
+- Verified that adjacent partitions do not share day buckets.
+- Tested a dataset with only two distinct days and confirmed that the function raises a `ValueError`.
+- Full test suite: 4 passed using `python -m pytest -q`.
+
+**Mistakes and notes**
+- Initially ran `pytest -q`, which produced import errors for `ml` and `exercises`.
+- Running `python -m pytest -q` resolved the import-path issue.
+- Initially created the `time-split` branch without switching to it. Switched to the existing branch afterward.
+- No pre-experiment fraud-rate predictions were recorded.
+
+**Open items**
+- Time-based split implementation: done.
+- Chronological separation: verified.
+- Same-day grouping: verified.
+- Edge-case validation: tested.
+- Engineering log entry: to be committed.
+- Commit, push, PR and merge for `time-split`: pending.
+- Next: proceed with the next planned SENTINEL task.

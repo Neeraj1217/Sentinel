@@ -98,3 +98,34 @@ correlation = daily_transactions.corr(
 
 print("Daily transaction volume vs fraud rate correlation:",
       correlation)
+
+
+print("Unique days:", df["day"].nunique())
+print("First day:", df["day"].min())
+print("Last day:", df["day"].max())
+from ml.split import time_based_split
+
+train_df, val_df, test_df = time_based_split(df)
+
+print("\nPartition shapes:")
+print("Train:", train_df.shape)
+print("Validation:", val_df.shape)
+print("Test:", test_df.shape)
+
+print("\nTotal rows:", len(train_df) + len(val_df) + len(test_df))
+
+print("\nFraud rates:")
+print("Train:", train_df["isFraud"].mean() * 100)
+print("Validation:", val_df["isFraud"].mean() * 100)
+print("Test:", test_df["isFraud"].mean() * 100)
+
+print("\nDate boundaries:")
+
+print("Train:", train_df["TransactionDT"].min(),
+      "-", train_df["TransactionDT"].max())
+
+print("Validation:", val_df["TransactionDT"].min(),
+      "-", val_df["TransactionDT"].max())
+
+print("Test:", test_df["TransactionDT"].min(),
+      "-", test_df["TransactionDT"].max())
