@@ -1176,3 +1176,28 @@ The selected threshold maximized recall among the evaluated thresholds achieving
 - The selected threshold was determined using validation data. Its operating-point metrics should not be treated as an unbiased estimate of final generalization performance.
 - StandardScaler was fitted through the pipeline on training data only.
 - This is an initial baseline, not a production-ready fraud detection model.
+
+## 2026-12-31: Weekly review and venv rebuild
+
+- Hours: 15 minutes (timed)
+- Branches merged today: none
+
+**Results**
+- Venv rebuilt from `requirements.txt` on Python 3.14.5: install succeeded, imports `ok`, `python -m pytest` gave 4 passed (3 parser tests, 1 split test).
+- Caveat: the pip cache was warm, so this does not prove a download on a clean machine.
+- Correction: I was told to expect 7 tests; the real count is 4.
+
+**Quiz (my answers, then corrections)**
+- Split by day because it prevents boundary blurring. Correction: a row-level cut puts one day's transactions in both parts.
+- Fill values come from train only because of prevention of data leakage. validation may have higher value than on real outside data.
+- AP of a no-skill model equals the fraud prevalence (0.0343 on validation).
+- Accuracy is misleading at 3.5% fraud because always predicting "not fraud" gets about 96.5%.
+- `for ... else`: the else runs when the loop finished without `break`.
+
+**Week summary (Dec 25 to Dec 31)**
+- Hours per day: approx 30mins (mark each timed or estimate).
+- Done: identity merge, missing values, leakage suspects, time-based split with test, logistic regression baseline (AP 0.1446, recall 0.0917 at precision about 0.5).
+
+**Open items**
+- Fraud rate by proxy (complete vs incomplete) not measured yet.
+- Features for the baseline were picked by guess, not selection.
